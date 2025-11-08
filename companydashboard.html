@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Placement Portal - Company Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Poppins', sans-serif; }
+    /* Keep dropdown visible while hovering over button or menu */
+    .group:hover .group-hover\:block {
+      display: block;
+    }
+  </style>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <nav class="bg-white shadow-md fixed w-full top-0 z-50">
+    <div class="container mx-auto px-6 py-3 flex justify-between items-center">
+      <!-- Left: Logo -->
+      <h1 class="text-2xl font-bold text-blue-700 flex items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-blue-600" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M10.394 2.08a1 1 0 00-.788 0L.245 6.088a1 1 0 000 1.824l10 4.088a1 1 0 00.788 0l10-4.088a1 1 0 000-1.824L10.394 2.08z" />
+          <path fill-rule="evenodd" d="M2.515 9.176l7.854 3.176a1 1 0 00.788 0l7.854-3.176A1 1 0 0018 10v6a1 1 0 01-1 1H3a1 1 0 01-1-1v-6a1 1 0 00.515-.824zM5 14h10v2H5v-2z" clip-rule="evenodd" />
+        </svg>
+        Campus Placement Portal
+      </h1>
+
+      <!-- Right: Dashboard label + Profile dropdown -->
+      <div class="flex items-center space-x-4 text-gray-700 font-medium relative group">
+        <span>Company Dashboard</span>
+
+        <!-- Profile circle -->
+        <button class="inline-block h-9 w-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold focus:outline-none">
+          C
+        </button>
+
+        <!-- Dropdown menu -->
+        <div class="absolute right-0 mt-12 w-40 bg-white border border-gray-200 rounded-lg shadow-lg hidden group-hover:block">
+          <button id="logoutBtn" class="w-full text-left px-4 py-2 text-gray-700 hover:bg-red-100 hover:text-red-600 rounded-t-lg">
+            Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="container mx-auto px-4 sm:px-6 lg:px-8 mt-24 py-10 flex-grow flex justify-center items-start">
+    <div class="bg-white shadow-lg rounded-2xl p-8 w-full max-w-3xl">
+      <h2 class="text-2xl font-semibold text-blue-700 mb-6 text-center">Post a New Job</h2>
+      <div id="message" class="mb-4 text-center"></div>
+
+      <form id="jobForm" class="space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-gray-700 font-medium">Job Title *</label>
+            <input type="text" id="title" required class="mt-1 p-2 border rounded w-full focus:ring focus:ring-blue-200">
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium">Location *</label>
+            <input type="text" id="location" required class="mt-1 p-2 border rounded w-full focus:ring focus:ring-blue-200">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-gray-700 font-medium">Salary (CTC) *</label>
+            <input type="number" id="salary" required class="mt-1 p-2 border rounded w-full focus:ring focus:ring-blue-200">
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium">Minimum CGPA *</label>
+            <input type="number" step="0.01" id="cgpa" required class="mt-1 p-2 border rounded w-full focus:ring focus:ring-blue-200">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-gray-700 font-medium">Application Deadline *</label>
+          <input type="date" id="deadline" required class="mt-1 p-2 border rounded w-full focus:ring focus:ring-blue-200">
+        </div>
+
+        <div class="flex justify-center gap-4 mt-6">
+          <button type="submit" class="px-6 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition">Post Job</button>
+          <button type="reset" class="px-6 py-2 border border-gray-400 text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition">Clear</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- Script -->
+  <script>
+    // Handle job form submission
+    const form = document.getElementById('jobForm');
+    const message = document.getElementById('message');
+
+    function showMessage(text, type = 'info') {
+      message.innerHTML = `<div class="p-3 rounded ${
+        type === 'success' ? 'bg-green-100 text-green-700' :
+        type === 'error' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'
+      }">${text}</div>`;
+      setTimeout(() => message.innerHTML = '', 4000);
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const job = {
+        title: document.getElementById('title').value.trim(),
+        location: document.getElementById('location').value.trim(),
+        salary: document.getElementById('salary').value.trim(),
+        cgpa: document.getElementById('cgpa').value.trim(),
+        deadline: document.getElementById('deadline').value
+      };
+
+      try {
+        const res = await fetch('http://localhost:3000/api/add-job', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(job)
+        });
+        const result = await res.json();
+        showMessage(result.message, result.status);
+        if (result.status === 'success') form.reset();
+      } catch (err) {
+        showMessage('Error: ' + err.message, 'error');
+      }
+    });
+
+    // Logout functionality
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('companyToken');
+      window.location.href = 'loginn.html';
+    });
+  </script>
+
+</body>
+</html>

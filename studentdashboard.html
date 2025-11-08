@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Placement Portal - Student Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #ebf8ff, #dbeafe);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: #a8a8a8;
+      border-radius: 3px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background-color: #f1f1f1;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col custom-scrollbar">
+
+  <!-- ✅ Navbar -->
+  <nav class="bg-white/70 backdrop-blur-md shadow-md fixed w-full top-0 z-50">
+    <div class="container mx-auto px-6 py-3 flex justify-between items-center">
+      <h1 class="text-2xl font-bold text-blue-700 flex items-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-blue-600" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M10.394 2.08a1 1 0 00-.788 0L.245 6.088a1 1 0 000 1.824l10 4.088a1 1 0 00.788 0l10-4.088a1 1 0 000-1.824L10.394 2.08z" />
+          <path fill-rule="evenodd" d="M2.515 9.176l7.854 3.176a1 1 0 00.788 0l7.854-3.176A1 1 0 0018 10v6a1 1 0 01-1 1H3a1 1 0 01-1-1v-6a1 1 0 00.515-.824zM5 14h10v2H5v-2z" clip-rule="evenodd" />
+        </svg>
+        Campus Placement Portal
+      </h1>
+
+      <!-- ✅ Right Side -->
+      <div class="relative">
+        <div id="profileBtn" class="flex items-center space-x-4 text-gray-700 font-medium cursor-pointer select-none">
+          <span id="usernameDisplay">Student</span>
+          <span class="inline-block h-8 w-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold shadow-md">
+            S
+          </span>
+        </div>
+
+        <!-- ✅ Dropdown -->
+        <div id="dropdownMenu" class="absolute right-0 mt-2 w-32 bg-white shadow-lg rounded-lg hidden transition-all duration-200 ease-in-out">
+          <button id="logoutBtn" class="w-full text-left px-4 py-2 text-gray-700 hover:bg-blue-100 rounded-t-lg">Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Section -->
+  <main class="container mx-auto px-4 sm:px-6 lg:px-8 mt-24 py-10 flex-grow">
+    <div class="bg-white/80 backdrop-blur-md shadow-xl rounded-2xl p-8">
+      
+      <!-- Job Postings Section -->
+      <h2 class="text-3xl font-semibold text-blue-800 mb-6 text-center">Available Job Postings</h2>
+
+      <!-- Job Filter Section -->
+      <div class="flex flex-col sm:flex-row justify-center gap-4 mb-6">
+        <input type="number" id="filterCgpa" placeholder="Filter by minimum CGPA"
+          class="border rounded-lg p-2 w-full sm:w-1/3 focus:ring focus:ring-blue-200 shadow-sm">
+        <input type="text" id="filterLocation" placeholder="Filter by location"
+          class="border rounded-lg p-2 w-full sm:w-1/3 focus:ring focus:ring-blue-200 shadow-sm">
+        <button id="applyFilterBtn" class="bg-blue-700 text-white px-6 py-2 rounded-lg shadow hover:bg-blue-800 transition">
+          Apply Filters
+        </button>
+      </div>
+
+      <div id="jobsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Job cards will appear here dynamically -->
+      </div>
+    </div>
+  </main>
+
+  <!-- ✅ Student Info Modal -->
+  <div id="applyModal" class="fixed inset-0 bg-black bg-opacity-40 hidden justify-center items-center z-50">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 relative animate-fadeIn">
+      <button id="closeModalBtn" class="absolute top-3 right-4 text-gray-500 hover:text-gray-800 text-xl">&times;</button>
+      <h2 class="text-2xl font-semibold text-blue-700 mb-6 text-center">Student Application Form</h2>
+      <div id="message" class="mb-4 text-center"></div>
+
+      <form id="studentForm" class="space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="roll_no" class="block text-gray-700 font-medium">Roll Number *</label>
+            <input type="text" id="roll_no" required class="mt-1 p-2 border rounded w-full focus:ring focus:ring-blue-200">
+          </div>
+          <div>
+            <label for="name" class="block text-gray-700 font-medium">Full Name *</label>
+            <input type="text" id="name" required class="mt-1 p-2 border rounded w-full focus:ring focus:ring-blue-200">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="department" class="block text-gray-700 font-medium">Department</label>
+            <input type="text" id="department" class="mt-1 p-2 border rounded w-full focus:ring focus:ring-blue-200">
+          </div>
+          <div>
+            <label for="year" class="block text-gray-700 font-medium">Year</label>
+            <input type="number" id="year" min="1" max="5" class="mt-1 p-2 border rounded w-full focus:ring focus:ring-blue-200">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="cgpa" class="block text-gray-700 font-medium">CGPA</label>
+            <input type="number" step="0.01" id="cgpa" min="0" max="10" class="mt-1 p-2 border rounded w-full focus:ring focus:ring-blue-200">
+          </div>
+          <div>
+            <label for="phone" class="block text-gray-700 font-medium">Phone</label>
+            <input type="text" id="phone" maxlength="15" class="mt-1 p-2 border rounded w-full focus:ring focus:ring-blue-200">
+          </div>
+        </div>
+
+        <div>
+          <label for="address" class="block text-gray-700 font-medium">Skills</label>
+          <textarea id="address" rows="3" class="mt-1 p-2 border rounded w-full focus:ring focus:ring-blue-200"></textarea>
+        </div>
+
+        <div class="flex justify-center gap-4 mt-6">
+          <button type="submit" class="px-6 py-2 bg-blue-700 text-white font-medium rounded-lg hover:bg-blue-800 transition">
+            Submit Application
+          </button>
+          <button type="button" id="clearBtn" class="px-6 py-2 border border-gray-400 text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition">
+            Clear
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('applyModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const messageDiv = document.getElementById('message');
+    const form = document.getElementById('studentForm');
+    const clearBtn = document.getElementById('clearBtn');
+
+    function showMessage(text, type = 'info') {
+      messageDiv.innerHTML = `
+        <div class="p-3 rounded ${
+          type === 'success' ? 'bg-green-100 text-green-700'
+          : type === 'error' ? 'bg-red-100 text-red-700'
+          : 'bg-blue-100 text-blue-700'
+        }">${text}</div>`;
+      setTimeout(() => messageDiv.innerHTML = '', 4000);
+    }
+
+    // ✅ Save student info
+    document.getElementById("studentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const student = {
+        roll_no: document.getElementById("roll_no").value,
+        name: document.getElementById("name").value,
+        department: document.getElementById("department").value,
+        year: document.getElementById("year").value,
+        cgpa: document.getElementById("cgpa").value,
+        phone: document.getElementById("phone").value,
+        address: document.getElementById("address").value,
+      };
+      try {
+        const res = await fetch("http://localhost:3000/student/update", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(student),
+        });
+        const data = await res.json();
+        showMessage(data.message, 'success');
+      } catch (err) {
+        console.error("Network error:", err);
+        showMessage("Network or server error: Failed to fetch", 'error');
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      form.reset();
+      messageDiv.innerHTML = '';
+    });
+
+    // ✅ Open & Close Modal
+    function openModal() { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    function closeModal() { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    closeModalBtn.addEventListener('click', closeModal);
+    window.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    // ✅ Load Jobs
+    async function loadJobs() {
+      const jobsContainer = document.getElementById('jobsContainer');
+      jobsContainer.innerHTML = `<p class="text-center text-gray-500">Loading job postings...</p>`;
+      try {
+        const res = await fetch('http://localhost:3000/api/jobs');
+        const result = await res.json();
+        if (result.status === 'success' && result.jobs.length > 0) {
+          jobsContainer.innerHTML = result.jobs.map(job => `
+            <div class="bg-white/90 p-5 rounded-xl shadow-lg hover:shadow-2xl transition transform hover:-translate-y-1">
+              <h3 class="text-lg font-semibold text-blue-700 mb-2">${job.role}</h3>
+              <p class="text-gray-700"><strong>Location:</strong> ${job.location}</p>
+              <p class="text-gray-700"><strong>CTC:</strong> ₹${job.ctc}</p>
+              <p class="text-gray-700"><strong>Eligibility:</strong> CGPA ≥ ${job.criteria_cgpa}</p>
+              <p class="text-gray-700"><strong>Deadline:</strong> ${job.deadline}</p>
+              <button onclick="openModal()" class="mt-4 w-full bg-blue-700 text-white py-2 rounded-lg hover:bg-blue-800 transition">
+                Apply Now
+              </button>
+            </div>
+          `).join('');
+        } else {
+          jobsContainer.innerHTML = `<p class="text-center text-gray-500">No job postings available yet.</p>`;
+        }
+      } catch (err) {
+        jobsContainer.innerHTML = `<p class="text-center text-red-500">Error loading jobs: ${err.message}</p>`;
+      }
+    }
+
+    // ✅ Filter Jobs
+    document.getElementById('applyFilterBtn').addEventListener('click', async () => {
+      const cgpa = document.getElementById('filterCgpa').value.trim();
+      const location = document.getElementById('filterLocation').value.trim();
+      const jobsContainer = document.getElementById('jobsContainer');
+      jobsContainer.innerHTML = `<p class="text-center text-gray-500">Applying filters...</p>`;
+      try {
+        const res = await fetch(`http://localhost:3000/api/jobs/filter?cgpa=${cgpa || 0}&location=${encodeURIComponent(location)}`);
+        const result = await res.json();
+        if (result.status === 'success' && result.jobs.length > 0) {
+          jobsContainer.innerHTML = result.jobs.map(job => `
+            <div class="bg-white/90 p-5 rounded-xl shadow-lg hover:shadow-2xl transition transform hover:-translate-y-1">
+              <h3 class="text-lg font-semibold text-blue-700 mb-2">${job.role}</h3>
+              <p class="text-gray-700"><strong>Location:</strong> ${job.location}</p>
+              <p class="text-gray-700"><strong>CTC:</strong> ₹${job.ctc}</p>
+              <p class="text-gray-700"><strong>Eligibility:</strong> CGPA ≥ ${job.criteria_cgpa}</p>
+              <p class="text-gray-700"><strong>Deadline:</strong> ${job.deadline}</p>
+              <button onclick="openModal()" class="mt-4 w-full bg-blue-700 text-white py-2 rounded-lg hover:bg-blue-800 transition">
+                Apply Now
+              </button>
+            </div>
+          `).join('');
+        } else {
+          jobsContainer.innerHTML = `<p class="text-center text-gray-500">No jobs found for the given filters.</p>`;
+        }
+      } catch (err) {
+        jobsContainer.innerHTML = `<p class="text-center text-red-500">Error: ${err.message}</p>`;
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', loadJobs);
+
+    // ✅ Logout Dropdown Functionality
+    const profileBtn = document.getElementById('profileBtn');
+    const dropdownMenu = document.getElementById('dropdownMenu');
+    profileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdownMenu.classList.toggle('hidden');
+    });
+    document.addEventListener('click', (e) => {
+      if (!profileBtn.contains(e.target)) dropdownMenu.classList.add('hidden');
+    });
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.clear();
+      sessionStorage.clear();
+      alert('You have been logged out.');
+      window.location.href = 'loginn.html';
+    });
+  </script>
+</body>
+</html>

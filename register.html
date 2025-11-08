@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Register - Placement Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex justify-center items-center min-h-screen">
+
+  <div class="bg-white p-8 rounded-xl shadow-lg w-96">
+    <h2 class="text-2xl font-bold text-center text-blue-600 mb-6">Register</h2>
+    
+    <form id="registerForm" class="space-y-4">
+      <input id="username" placeholder="Username" class="w-full p-2 border rounded" required>
+      <input id="password" type="password" placeholder="Password" class="w-full p-2 border rounded" required>
+      <input id="email" type="email" placeholder="Email" class="w-full p-2 border rounded" required>
+      <input id="phone" type="text" placeholder="Phone" class="w-full p-2 border rounded" required>
+
+      <select id="role" class="w-full p-2 border rounded" required>
+        <option value="">Select Role</option>
+        <option value="admin">Admin</option>
+        <option value="student">Student</option>
+        <option value="company">Company</option>
+      </select>
+
+      <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
+        Register
+      </button>
+    </form>
+
+    <p id="message" class="mt-4 text-center text-sm text-gray-600"></p>
+
+    <p class="mt-4 text-center text-sm">
+      Already have an account? <a href="loginn.html" class="text-blue-600 font-semibold">Login</a>
+    </p>
+  </div>
+
+ <script>
+  document.getElementById("registerForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const data = {
+      username: document.getElementById("username").value.trim(),
+      password: document.getElementById("password").value.trim(),
+      email: document.getElementById("email").value.trim(),
+      phone: document.getElementById("phone").value.trim(),
+      role: document.getElementById("role").value.trim() // ✅ fixed line
+    };
+
+    try {
+      const res = await fetch("http://localhost:3000/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+
+      const result = await res.json();
+      document.getElementById("message").innerText = result.message;
+      
+     if (result.status === "success") {
+        // ✅ Redirect based on role
+        if (result.role === "company") {
+          window.location.href = "companydashboard.html";
+        } else if (result.role === "student") {
+          window.location.href = "studentdashboard.html";
+        } else if (result.role === "admin") {
+          window.location.href = "admindashboard.html";
+        }
+      }
+
+
+
+    } catch (err) {
+      document.getElementById("message").innerText = "❌ Error connecting to server.";
+    }
+  });
+</script>
+
+</body>
+</html>

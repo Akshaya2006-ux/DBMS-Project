@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | Campus Placement Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-blue-50 flex items-center justify-center min-h-screen">
+  <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md">
+    <h2 class="text-2xl font-bold text-center text-blue-700 mb-6">Campus Placement Portal</h2>
+
+    <div id="message" class="text-center mb-4"></div>
+
+    <form id="loginForm" class="space-y-5">
+      <div>
+        <label class="block text-gray-700 font-medium">Email</label>
+        <input type="email" id="email" required class="mt-1 p-2 w-full border rounded focus:ring focus:ring-blue-200">
+      </div>
+
+      <div>
+        <label class="block text-gray-700 font-medium">Password</label>
+        <input type="password" id="password" required class="mt-1 p-2 w-full border rounded focus:ring focus:ring-blue-200">
+      </div>
+
+      <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition font-semibold">
+        Login
+      </button>
+
+      <p class="text-center text-gray-600 mt-4">
+        Don’t have an account?
+        <a href="register.html" class="text-blue-600 hover:underline">Register</a>
+      </p>
+    </form>
+  </div>
+
+ <script>
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value.trim();
+
+  try {
+    const res = await fetch("http://localhost:3000/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    const result = await res.json();
+    console.log("✅ Login response:", result); // For debugging
+
+    document.getElementById("message").innerText = result.message;
+
+    if (result.status === "success") {
+      // ✅ Redirect based on role
+      if (result.role === "company") {
+        alert("Welcome, Company user! Redirecting...");
+        window.location.href = "companydashboard.html";
+      } else if (result.role === "student") {
+        alert("Welcome, Student! Redirecting...");
+        window.location.href = "studentdashboard.html";
+      } else if (result.role === "admin") {
+        alert("Welcome, Admin! Redirecting...");
+        window.location.href = "admindashboard.html";
+      } else {
+        alert("Unknown role. Please contact admin.");
+      }
+    }
+  } catch (err) {
+    console.error("❌ Error:", err);
+    document.getElementById("message").innerText = "Error connecting to server.";
+  }
+});
+</script>
+
+</body>
+</html>
